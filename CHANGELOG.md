@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.6
+
+- Center the save-as-text and repeat-vote icons, and shorten the three basic Help steps in Japanese and English.
 
 - Remove the header version badge. Show version, license and build time in App information on both desktop and phones, and use the shared version / license / GitHub desktop footer.
 

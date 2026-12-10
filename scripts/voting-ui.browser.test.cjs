@@ -145,6 +145,13 @@ async function runCase(browser, file, language, width) {
     const filenameBox = await page.locator('#outputFilename').boundingBox();
     const saveBox = await page.locator('#saveResultButton').boundingBox();
     assert.ok(filenameBox && saveBox && Math.abs(filenameBox.y - saveBox.y) <= 2 && filenameBox.x + filenameBox.width <= saveBox.x + 2, label + ': filename and save button share a row');
+    for (const selector of ['#resultExportDetails > summary > svg', '#repeatVoteButton > svg']) {
+      const box = await page.locator(selector).evaluate(icon => {
+        const {x,y,width,height} = icon.getBBox();
+        return {x: x + width / 2, y: y + height / 2};
+      });
+      assert.ok(Math.abs(box.x - 12) <= 0.25 && Math.abs(box.y - 12) <= 0.25, label + ': glyph is centered in ' + selector);
+    }
     const repeatBox = await page.locator('#repeatVoteButton').boundingBox();
     const newVoteBox = await page.locator('#newVoteButton').boundingBox();
     const copyBox = await page.locator('#copyResultButton').boundingBox();
