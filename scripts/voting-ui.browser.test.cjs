@@ -12,6 +12,8 @@ async function runCase(browser, file, language, width) {
   const context = await browser.newContext({
     viewport: { width, height }, locale: language, reducedMotion: 'reduce', acceptDownloads: true,
   });
+  const emulateShare = width === 320;
+  if (emulateShare) await context.addInitScript(() => Object.defineProperty(navigator, 'share', {value: async () => {}, configurable: true}));
   const page = await context.newPage();
   const errors = [], requests = [];
   const label = `${file} ${language} ${width}px`;
@@ -102,7 +104,9 @@ async function runCase(browser, file, language, width) {
     await page.locator('#confirmVoteButton').click();
     assert.equal(await page.locator('#handoffScreen').isVisible(), true);
 
-    assert.equal(await page.locator('#nextVoterButton').innerText(), language === 'ja' ? '2人目が投票する' : 'Person 2: vote now');
+    assert.equal(await page.locator('#handoffTitle').innerText(), language === 'ja' ? '2人目の投票' : 'Voter 2');
+    assert.equal(await page.locator('#handoffProgress').innerText(), language === 'ja' ? '1 / 2人が投票済み' : '1 / 2 voted');
+    assert.equal(await page.locator('#nextVoterButton').innerText(), language === 'ja' ? '投票する' : 'Vote now');
     await page.locator('#nextVoterButton').click();
     assert.equal(await page.locator('#voteScreen').isVisible(), true, label + ': one-tap handoff opens ballot');
     await page.evaluate(() => window.dispatchEvent(new Event('blur')));
@@ -128,15 +132,29 @@ async function runCase(browser, file, language, width) {
     await page.evaluate(() => window.dispatchEvent(new Event('blur')));
     assert.equal(await page.locator('#resultScreen').isVisible(), true, label + ': no curtain on results');
     assert.equal(await page.locator('#totalVotesValue').innerText(), '2', label + ': exactly two votes');
-    assert.equal(await page.locator('#resultExportDetails summary').isVisible(), true, label + ': optional export disclosure visible');
-    assert.equal(await page.locator('#resultExportDetails').getAttribute('open'), null, label + ': export initially collapsed');
+    assert.equal(await page.locator('#tieLabel').innerText(), language === 'ja' ? '同票' : 'Tie', label + ': all choices tied');
+    assert.equal(await page.locator('#resultList .winner-tag, #resultList .result-item.winner').count(), 0, label + ': no individual winner when all choices tie');
+    assert.equal(await page.locator('#resultList .result-score').count(), 2, label + ': every count and percentage remains visible');
+
+    const tools = page.locator('.result-share-actions button:visible');
+    const canShare = await page.evaluate(() => typeof navigator.share === 'function');
+    assert.equal(await tools.count(), canShare ? 3 : 2, label + ': share appears only when supported');
+    const labels = language === 'ja' ? ['コピー','共有','テキスト保存'] : ['Copy','Share','Save text'];
+    if (!canShare) labels.splice(1,1);
+    assert.deepEqual(await tools.allTextContents(), labels, label + ': result utility order');
+    assert.ok(await tools.evaluateAll(buttons => {
+      const boxes = buttons.map(button => button.getBoundingClientRect());
+      return boxes.every(box => box.height >= 44 && Math.abs(box.y - boxes[0].y) <= 1 && box.left >= 0 && box.right <= innerWidth);
+    }), label + ': all visible result utilities fit in one row');
+    assert.equal(await page.locator('#resultExportToggle').isVisible(), true, label + ': optional export disclosure visible');
+    assert.equal(await page.locator('#resultExportToggle').getAttribute('aria-expanded'), 'false', label + ': export initially collapsed');
     assert.equal(await page.locator('#saveResultButton').isVisible(), false, label + ': save controls hidden by default');
-    await page.locator('#resultExportDetails summary').focus();
+    await page.locator('#resultExportToggle').focus();
     await page.keyboard.press('Enter');
-    assert.equal(await page.locator('#resultExportDetails').getAttribute('open'), '', label + ': keyboard Enter opens export');
+    assert.equal(await page.locator('#resultExportToggle').getAttribute('aria-expanded'), 'true', label + ': keyboard Enter opens export');
     await page.keyboard.press('Space');
-    assert.equal(await page.locator('#resultExportDetails').getAttribute('open'), null, label + ': keyboard Space closes export');
-    await page.locator('#resultExportDetails summary').click();
+    assert.equal(await page.locator('#resultExportToggle').getAttribute('aria-expanded'), 'false', label + ': keyboard Space closes export');
+    await page.locator('#resultExportToggle').click();
     assert.equal(await page.locator('#saveResultButton').isVisible(), true, label + ': save controls visible after expanding');
     assert.equal(await page.locator('#outputFilename').inputValue(), language === 'ja' ? '投票結果' : 'vote-results');
     assert.equal(await page.locator('.filename-extension').innerText(), '.txt');
@@ -145,11 +163,18 @@ async function runCase(browser, file, language, width) {
     const filenameBox = await page.locator('#outputFilename').boundingBox();
     const saveBox = await page.locator('#saveResultButton').boundingBox();
     assert.ok(filenameBox && saveBox && Math.abs(filenameBox.y - saveBox.y) <= 2 && filenameBox.x + filenameBox.width <= saveBox.x + 2, label + ': filename and save button share a row');
+    for (const selector of ['#resultExportToggle > svg', '#repeatVoteButton > svg']) {
+      const box = await page.locator(selector).evaluate(icon => {
+        const {x,y,width,height} = icon.getBBox();
+        return {x: x + width / 2, y: y + height / 2};
+      });
+      assert.ok(Math.abs(box.x - 12) <= 0.25 && Math.abs(box.y - 12) <= 0.25, label + ': glyph is centered in ' + selector);
+    }
     const repeatBox = await page.locator('#repeatVoteButton').boundingBox();
     const newVoteBox = await page.locator('#newVoteButton').boundingBox();
     const copyBox = await page.locator('#copyResultButton').boundingBox();
     assert.ok(repeatBox && newVoteBox && copyBox && Math.abs(repeatBox.y - newVoteBox.y) < 1, label + ': primary actions share a row');
-    assert.ok(copyBox.y + copyBox.height <= repeatBox.y + 1, label + ': copy/share above repeat controls');
+    assert.ok(copyBox.y + copyBox.height <= repeatBox.y + 1, label + ': utility row above repeat controls');
     assert.ok(Math.abs(repeatBox.width - newVoteBox.width) < 1, label + ': primary action widths match');
     if (language === 'ja' && width === 320) {
       const lineCount = await page.locator('#newVoteButton span').evaluate(el => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
@@ -220,17 +245,17 @@ async function runStressCase(browser) {
     await page.locator('#appConfirmOk').click();
     assert.equal(await page.locator('#resultList .result-item').count(), 10, 'all long results retained');
     assert.equal(await page.locator('#totalVotesValue').innerText(), '3');
-    assert.equal(await page.locator('#resultExportDetails').getAttribute('open'), null, 'optional save initially collapsed');
+    assert.equal(await page.locator('#resultExportToggle').getAttribute('aria-expanded'), 'false', 'optional save initially collapsed');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'long result labels do not overflow');
 
-    await page.locator('#resultExportDetails summary').click();
+    await page.locator('#resultExportToggle').click();
     const saveBox = await page.locator('#saveResultButton').boundingBox();
     const nameBox = await page.locator('#outputFilename').boundingBox();
     assert.ok(saveBox && nameBox && nameBox.x + nameBox.width <= saveBox.x + 2, 'expanded export stays inline');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'expanded export does not overflow');
     await page.locator('#languageButton').click();
     assert.equal(await page.locator('#totalVotesValue').innerText(), '3', 'language switch preserves totals');
-    assert.equal(await page.locator('#resultExportDetails').getAttribute('open'), '', 'language switch preserves open disclosure');
+    assert.equal(await page.locator('#resultExportToggle').getAttribute('aria-expanded'), 'true', 'language switch preserves open disclosure');
     assert.deepEqual(errors, [], 'long-text stress has no JavaScript errors');
     assert.deepEqual(requests, [], 'long-text stress sends no network requests');
     console.log('PASS 10 long choices, 200-character question, 320x568, three votes, and result export');

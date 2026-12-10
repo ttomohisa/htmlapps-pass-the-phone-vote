@@ -4,7 +4,7 @@
 
 - **Name:** Pass-the-Phone Vote
 - **Japanese name:** スマホ回し投票
-- **Version:** 1.0.5
+- **Version:** 1.0.6
 - **One-sentence purpose:** One phone is passed around for a private in-person vote, and only the final aggregate result is revealed after everyone has voted.
 - **Primary users:** Families, friends, small teams, classrooms, workshops, and other co-located small groups.
 - **Release artifacts:** `dist/index.html` and `dist/index.self-extract.html`
@@ -15,7 +15,7 @@ Small groups often want a quick secret vote without installing an app, creating 
 
 Confirmed votes increment only the aggregate count for the selected option. The app does not create or retain a voter-to-choice mapping.
 
-## 3. v1.0.0 user flow
+## 3. Voting flow
 
 
 ### Operation safety
@@ -56,12 +56,12 @@ Confirmed votes increment only the aggregate count for the selected option. The 
 3. The current participant presses the vote button and chooses one option.
 4. Show that participant an explicit confirmation screen before the vote is counted.
 5. On confirmation, increment only the selected option count, clear the pending choice and private answer DOM, then show a neutral handoff screen.
-6. Pass the phone; the next participant taps their numbered handoff button once to open the ballot.
+6. Pass the phone; the handoff heading identifies the next participant and shows completed/total progress. The next participant taps Vote now once to open the ballot.
 7. Browser Back must never restore a previous participant's answer or confirmation screen.
 8. After the configured number of votes, show a dedicated reveal screen.
 9. Reveal requires a 1.2-second hold gesture with visible progress, or an accessible confirmation-based alternative.
 10. After reveal, show only aggregate results.
-11. The revealed result can be copied, saved as a UTF-8 `.txt` file with an editable filename, and shared through Web Share API when available.
+11. The revealed result groups Copy, Share (where available), and Save text in one row, separate from repeat/change actions. Save text expands the filename and UTF-8 `.txt` download controls; this panel is closed when a result is first shown.
 12. “Vote again with same setup” requires confirmation, resets aggregate counts only, and restarts from Person 1 with the same setup.
 13. “Change setup” remains a separate confirmed action that returns to editable setup while preserving question, choices, and participant count.
 
@@ -80,10 +80,10 @@ Confirmed votes increment only the aggregate count for the selected option. The 
 - Browser Back during an active vote is intercepted so an earlier participant's answer screen cannot be reopened.
 - Results show counts, percentages, top choices, and ties.
 - Whole-number percentages are allocated deterministically so displayed percentages total 100%.
-- “Copy result” produces plain text containing only the question, aggregate choice counts/percentages, and total votes.
-- The editable filename base, non-editable `.txt` suffix, and “Save result” button appear side by side only after expanding an initially collapsed “Save result as text” disclosure after reveal. Copy/Share sit immediately below, with a separate divider before Vote again / Change setup. Save downloads exactly the same aggregate text as Copy/Share only for a valid completed and revealed current session; it never exports intermediate or individual votes.
+- “Copy” produces plain text containing only the question, aggregate choice counts/percentages, and total votes.
+- The editable filename base, non-editable `.txt` suffix, and “Save result” button appear side by side only after expanding an initially collapsed “Save text” panel after reveal. Copy, Share (when supported), and Save text share a row above the optional panel; Vote again and Change setup are separate. Save downloads exactly the same aggregate text as Copy/Share only for a valid completed and revealed current session; it never exports intermediate or individual votes.
 - The result filename defaults to `vote-results` in English or `投票結果` in Japanese in the editable input, with a fixed visible `.txt` suffix. Unsafe filename characters are removed and `.txt` is normalized at download. Empty/unsafe names use the localized fallback. Language switching changes only an untouched default; edited names remain unchanged.
-- “Share result” is shown only when Web Share API is available and shares the same aggregate-only text.
+- “Share” is shown only when Web Share API is available and shares the same aggregate-only text.
 - “Vote again with same setup” asks for confirmation and then resets only counts/completed progress while preserving question, choices, and participant count.
 - A short tap on the main reveal control must not reveal the result.
 - Holding the main reveal control continuously for 1.2 seconds reveals the result with visible progress. Releasing the initiating key/pointer, losing focus, hiding the page, opening a modal, navigating, or changing vote state cancels the gesture. Stale animation callbacks cannot reveal a result or complete a newer gesture.
@@ -125,9 +125,9 @@ Confirmed votes increment only the aggregate count for the selected option. The 
 ## 7. UX and accessibility
 
 - Smartphone-first responsive layout from 320px upward; desktop remains supported. The introductory hero is shown only during setup and hidden during voting, reveal, and results.
-- Build information is the final item inside the Help dialog’s scrollable body, not part of the main page. Its existing native disclosure, populated values, and bilingual labels remain intact. Keyboard activation of its summary must keep Help open; only clicks targeting the dialog backdrop can dismiss it.
-- The build-information section and page footer remain hidden at the existing smartphone breakpoint (680px and below). At wider widths, build information is available in Help and the footer remains visible.
-- The English translation of 完全ローカル処理 is “Fully local processing” in both the badge and informational footer.
+- The header does not display a version badge. The final disclosure in Help is **App information**, available on desktop and phones. It shows version, MIT license, and the UTC build time, with a nested disclosure for the full license. Keyboard activation must keep Help open; only clicks targeting the dialog backdrop can dismiss it.
+- The desktop footer shows the version and MIT License plus a GitHub link. The footer stays hidden at the existing smartphone breakpoint (680px and below).
+- The English translation of 完全ローカル処理 in the badge is “Fully local processing”.
 - Mobile primary actions use at least 48px height, while secondary touch targets are at least 44px even when visually subdued.
 - Header/help/confirmation controls respect mobile safe areas and remain reachable on short-height screens.
 - The question (up to 200 characters) and option inputs (up to 80 characters) use auto-growing, wrapped textareas with a bounded maximum height. Input heights are recalculated on viewport resizing. Pasted line breaks become spaces outside IME composition, preserving one logical label per field; multiple choices belong in Paste a list. Long questions, option labels, result labels, scores, and English action labels wrap without horizontal scrolling. Enter still advances and IME confirmation does not.
@@ -209,7 +209,7 @@ Current stable desktop and mobile Chromium, Firefox, and Safari. Direct `file://
 - Secondary reveal/stop controls retain low visual emphasis while providing at least a 44px touch target.
 - Participant decrement/increment/count controls switch accessible names with the selected UI language.
 
-- Blur/hide from ready, ballot, confirmation, handoff, reveal, or result shows only the neutral privacy screen; returning alone never resumes.
+- Blur/hide from ready, ballot, confirmation, or handoff shows the neutral privacy screen and returning alone never resumes. Waiting to reveal and viewing results do not show the curtain; losing focus or hiding the page cancels any reveal hold in progress.
 - Pausing an unconfirmed answer clears its displayed text/buttons, keeps its index only in memory, blocks hidden/queued controls, and restores the same answer only after visible/focused explicit Resume. Confirming afterward counts it exactly once.
 - Back, pagehide/BFCache, and fresh reload never restore an unfinished answer automatically; handoff/reveal/result snapshots keep their correct safe phase.
 - Late confirmations, detached old choice buttons, stale reveal frames, and stale focus callbacks cannot cross a pause/session boundary.

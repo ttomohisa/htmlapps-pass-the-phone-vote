@@ -15,7 +15,7 @@ A single-HTML voting tool for passing one phone around a group, letting each per
 
 GitHub Pages delivers the initial HTML. After it loads, vote setup, voting, temporary session recovery, tallying, and result display are processed locally on your device. Vote data is not sent to a server by the app.
 
-[![Pass-the-Phone Vote v1.0.3 English setup screen](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-pass-the-phone-vote/)
+[![Pass-the-Phone Vote results screen](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-pass-the-phone-vote/)
 
 ## Features
 
@@ -30,7 +30,7 @@ GitHub Pages delivers the initial HTML. After it loads, vote setup, voting, temp
 - **Reveal only when intended** — Hold the reveal button to open results, with a confirmation-based alternative for users who cannot perform a hold gesture.
 - **Keep aggregate results** — Save a UTF-8 `.txt` file with an editable filename, copy results, use the OS share sheet when supported, or run the same vote again with counts reset.
 - **Keep dialogs usable on short screens** — Help, confirmation, and recovery pause background page scrolling until dismissed. Scroll inside Help or the confirmation/recovery body to reach its content and actions. Recovery stays open on Escape or backdrop clicks; choose Continue or Discard.
-- **Mobile-first operation** — The UI is designed for small phone screens, long labels, safe areas, large touch targets, and Japanese / English use. Build information and the footer stay out of the way at phone widths (680px and below).
+- **Mobile-first operation** — The UI is designed for small phone screens, long labels, safe areas, large touch targets, and Japanese / English use. The footer is hidden at phone widths (680px and below). Version, license details, and build time are available in **How to use & notes → App information** on all screen sizes.
 - **Fully local single HTML** — No runtime CDN, analytics, telemetry, remote fonts, or application API calls are required.
 
 ## Quick start
@@ -60,10 +60,10 @@ No runtime third-party library is required by the app itself.
 2. Enter a question, 2–10 choices, and an integer participant count from 2–100. Invalid manual counts are rejected rather than silently corrected.
 3. Press **Start voting** and review the setup before beginning.
 4. Hand the phone to the first participant. They press **Vote now**, choose one option, and confirm it.
-5. After confirmation, the answer disappears. Pass the phone to the next person, who taps **Person 2: vote now** (or their number) to open their own ballot in one step.
+5. After confirmation, the answer disappears. Pass the phone to the next person, who sees their number and taps **Vote now** to open their own ballot in one step.
 6. Repeat until everyone has voted.
 7. Hold **Hold to reveal** to display the result. If holding is difficult, use the alternative reveal action and confirm it.
-8. Copy or share the aggregate result. To download a `.txt` file, expand **Save result as text**, edit the filename, and press **Save result**. **Vote again** reuses the setup; **Change setup** returns to the editable question and choices.
+8. Copy or share the aggregate result. To download a `.txt` file, expand **Save text**, edit the filename, and press **Save result**. **Vote again** reuses the setup; **Change setup** returns to the editable question and choices.
 
 ### Vote setup
 
@@ -81,11 +81,11 @@ No runtime third-party library is required by the app itself.
 
 Results contain the question, each choice's vote count and whole-number percentage, and the total number of votes. Percentages are adjusted deterministically so the displayed whole numbers total 100%.
 
-Expand **Save result as text** and edit the filename beside **Save result** to download the same plain text as **Copy result**, including Japanese and other Unicode text. The default is `vote-results` in English or `投票結果` in Japanese; `.txt` is shown separately and added at download. Unsafe filename characters are removed. Saving becomes available only after the result is revealed. The download stays under your control and is not uploaded by the app.
+Expand **Save text** and edit the filename beside **Save result** to download the same plain text as **Copy**, including Japanese and other Unicode text. The default is `vote-results` in English or `投票結果` in Japanese; `.txt` is shown separately and added at download. Unsafe filename characters are removed. Saving becomes available only after the result is revealed. The download stays under your control and is not uploaded by the app.
 
 A reveal hold must remain uninterrupted for 1.2 seconds. Releasing, switching focus/window/tab, opening a dialog, or navigating cancels it.
 
-On supported devices, **Share result** passes the same aggregate text to the operating system's share sheet. The app does not automatically send the result to any remote service.
+On supported devices, **Share** passes the same aggregate text to the operating system's share sheet. The app does not automatically send the result to any remote service.
 
 ## Session recovery
 

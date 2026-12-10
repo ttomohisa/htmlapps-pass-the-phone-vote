@@ -28,3 +28,17 @@ test('help contains user guidance rather than implementation or layout audit pro
     for (const copy of rejected) assert.ok(!html.includes(copy), `${file}: remove internal-facing help copy: ${copy}`);
   }
 });
+
+test('the basic Help steps follow setup, handoff, and reveal in both languages', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../src/index.template.html'), 'utf8');
+  for (const step of [1, 2, 3]) {
+    const key = 'helpStep' + step;
+    const fallback = html.match(new RegExp('data-i18n="' + key + '">([^<]+)</li>'))?.[1];
+    const localized = [...html.matchAll(new RegExp(key + ':(?:"([^"]+)"|\\\'([^\\\']+)\\\')', 'g'))]
+      .map(m => m[1] ?? m[2]);
+    assert.equal(localized.length, 2, key);
+    assert.equal(fallback, localized[0], key + ' Japanese fallback');
+    for (const copy of localized) assert.ok(copy.length <= 130, key + ' must stay short');
+  }
+  assert.match(html, /helpStep3:[^,]+長押し/);
+});

@@ -32,3 +32,5 @@ The starter does not enable WebRTC by default. If the application copies `compon
 
 `connect-src 'none'` remains expected. The direct WebRTC DataChannel is intentional peer-to-peer application traffic, not a hidden runtime dependency.
 
+
+On a narrow or short viewport, open **How to use & notes → App information** and check that the version, build time, and full MIT license are accessible. The footer appears only on wider screens.

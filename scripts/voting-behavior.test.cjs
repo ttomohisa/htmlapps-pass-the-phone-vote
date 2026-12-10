@@ -21,6 +21,24 @@ function hidden(app) { assert.equal(app.screen(), 'revealScreen'); assert.equal(
 const state = app => JSON.parse(app.run('JSON.stringify(state)'));
 const warning = app => app.el('recoveryWarning');
 
+for (const scenario of [
+  {name:'all choices tied', votes:[0,1,2], winners:[], tie:true},
+  {name:'only some choices tied for first', votes:[0,1,0,1,2], winners:[0,1], tie:true},
+  {name:'one choice leads', votes:[0,1,0], winners:[0], tie:false}
+]) test(scenario.name + ': the result emphasizes only meaningful leaders', async () => {
+  const app = createApp(filename);
+  await start(app, ['Rice', 'Pasta', 'Salad'], scenario.votes.length);
+  scenario.votes.forEach(index => vote(app,index));
+  hold(app); app.frame(1200);
+  assert.equal(app.screen(), 'resultScreen');
+  assert.equal(app.el('tieLabel').textContent, scenario.tie ? app.run("t('tie')") : '');
+  const rows = app.el('resultList').children;
+  const flags = rows.map((row,index) => row.classList.contains('winner') ? index : -1).filter(index => index >= 0);
+  assert.deepEqual(flags, scenario.winners);
+  assert.equal(app.el('resultList').querySelectorAll('.winner-tag').length, scenario.winners.length);
+  assert.equal(app.el('resultList').querySelectorAll('.result-score').length, 3);
+});
+
 test('normal voting remains aggregate-only with duplicate-submit and private-DOM guards', async () => {
   const app = createApp(filename); await start(app); app.el('beginVoteButton').click(); app.el('voteOptions').children[1].click();
   assert.equal(state(app).completed, 0); assert.equal(app.el('confirmChoice').textContent, 'Pasta'); app.el('confirmVoteButton').click(); app.el('confirmVoteButton').click();
@@ -422,7 +440,9 @@ test('handoff opens the next ballot with one tap, without a second ready action'
     const app = createApp(filename, { language });
     await start(app); vote(app, 0);
     assert.equal(app.screen(), 'handoffScreen');
-    assert.equal(app.el('nextVoterButton').textContent, language === 'ja' ? '2人目が投票する' : 'Person 2: vote now');
+    assert.equal(app.el('handoffTitle').textContent, language === 'ja' ? '2人目の投票' : 'Voter 2');
+    assert.equal(app.el('nextVoterButton').textContent, language === 'ja' ? '投票する' : 'Vote now');
+    assert.equal(app.el('handoffProgress').textContent, language === 'ja' ? '1 / 2人が投票済み' : '1 / 2 voted');
     assert.equal(app.el('confirmChoice').textContent, '');
     app.el('nextVoterButton').click(); assert.equal(app.screen(), 'voteScreen');
     assert.equal(app.el('voteOptions').children.length, 3);
@@ -463,6 +483,7 @@ test('result actions separate preservation from replacing the vote', async () =>
   const app = createApp(filename, { language:'ja' }); await completed(app); hold(app); app.frame(1200);
   const copy = app.el('copyResultButton'), repeat = app.el('repeatVoteButton'), change = app.el('newVoteButton');
   assert.ok(copy.closest('.result-share-actions'));
+  assert.equal(app.el('resultExportToggle').closest('.result-share-actions'), copy.closest('.result-share-actions'));
   assert.ok(repeat.closest('.result-repeat-actions'));
   assert.ok(change.closest('.result-repeat-actions'));
   assert.equal(change.textContent, '内容を変えて投票');
@@ -473,18 +494,23 @@ test('result actions separate preservation from replacing the vote', async () =>
 
 test('result text export is collapsed initially and resets on result entry', async () => {
   const app = createApp(filename);
-  assert.equal(app.el('resultExportDetails').open, false);
-  assert.ok(app.el('resultExportDetails').querySelector('summary'));
+  const panel = app.el('resultExportDetails'), toggle = app.el('resultExportToggle');
+  assert.ok(panel.hidden);
+  assert.equal(toggle.getAttribute('aria-controls'), panel.id);
   await completed(app);
   app.el('alternateRevealButton').click();
   app.el('appConfirmOk').click();
   await app.settle();
   assert.equal(app.screen(), 'resultScreen');
-  assert.equal(app.el('resultExportDetails').open, false, 'reveal never opens optional save controls');
-  app.el('resultExportDetails').open = true;
-  assert.equal(app.el('resultExportDetails').open, true);
+  assert.ok(panel.hidden, 'reveal never opens optional save controls');
+  toggle.click();
+  assert.equal(panel.hidden, false);
+  assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+  app.el('languageButton').click();
+  assert.equal(panel.hidden, false, 'language changes preserve the open panel');
   app.run("showScreen('resultScreen')");
-  assert.equal(app.el('resultExportDetails').open, false);
+  assert.ok(panel.hidden);
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
 });
 
 test('pasted line breaks become spaces and cannot create visually duplicated choices', async () => {

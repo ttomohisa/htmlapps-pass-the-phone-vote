@@ -37,6 +37,9 @@ $zipFiles = @(
   @{ Source = 'dist/self-extract-manifest.json'; Name = 'self-extract-manifest.json' },
   @{ Source = 'README.md'; Name = 'README.md' },
   @{ Source = 'README.ja.md'; Name = 'README.ja.md' },
+  @{ Source = 'CONTRIBUTING.md'; Name = 'CONTRIBUTING.md' },
+  @{ Source = 'assets/screenshot.png'; Name = 'assets/screenshot.png' },
+  @{ Source = 'assets/screenshot-en.png'; Name = 'assets/screenshot-en.png' },
   @{ Source = 'LICENSE'; Name = 'LICENSE' },
   @{ Source = 'THIRD_PARTY_NOTICES.md'; Name = 'THIRD_PARTY_NOTICES.md' }
 )
@@ -45,7 +48,9 @@ foreach ($entry in $zipFiles) {
   if (!(Test-Path -LiteralPath $source -PathType Leaf)) {
     throw "Release file is missing: $source"
   }
-  Copy-Item -LiteralPath $source -Destination (Join-Path $bundle ([string]$entry.Name)) -Force
+  $destination = Join-Path $bundle ([string]$entry.Name)
+  New-Item -ItemType Directory -Force -Path (Split-Path -Parent $destination) | Out-Null
+  Copy-Item -LiteralPath $source -Destination $destination -Force
 }
 
 $zipPath = Join-Path $out "$prefix.zip"
@@ -54,7 +59,7 @@ Compress-Archive -Path (Join-Path $bundle '*') -DestinationPath $zipPath -Force
 $archive = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
 try {
   $expected = @($zipFiles | ForEach-Object { [string]$_.Name } | Sort-Object)
-  $actual = @($archive.Entries | ForEach-Object { $_.FullName } | Sort-Object)
+  $actual = @($archive.Entries | ForEach-Object { $_.FullName.Replace([char]92, [char]47) } | Sort-Object)
   if (($expected -join '|') -ne ($actual -join '|')) {
     throw 'Release ZIP is missing a required file or contains unexpected entries'
   }

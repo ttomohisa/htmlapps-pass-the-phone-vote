@@ -2,32 +2,40 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
 const { createApp, loadHtml } = require('./voting-test-harness.cjs');
 const filename = path.resolve(__dirname, '..', process.env.PASS_THE_PHONE_VOTE_SOURCE || 'src/index.template.html');
 const html = loadHtml(filename);
 
 test('build information is the final Help body item, not main-page content', () => {
   const app = createApp(filename);
-  const build = app.document.querySelector('.build-section');
+  const build = app.document.querySelector('.build-details');
   const body = app.el('helpDialog').querySelector('.dialog-body');
   assert.ok(build.parentElement === body, 'Build information belongs inside the scrolling Help body.');
   assert.ok(body.children.at(-1) === build, 'Build information follows all Help notes.');
-  assert.equal(app.document.querySelector('main').querySelector('.build-section'), null);
-  assert.equal(app.document.querySelectorAll('.build-section').length, 1);
-  assert.ok(build.querySelector('details').querySelector('summary'));
-  for (const id of ['buildVersion', 'builtAt', 'dependencyCount']) {
+  assert.equal(app.document.querySelector('main').querySelector('.build-details'), null);
+  assert.equal(app.document.querySelectorAll('.build-details').length, 1);
+  assert.ok(build.querySelector('summary'));
+  for (const id of ['buildVersion', 'builtAt', 'appLicenseText']) {
     assert.equal(app.document.querySelectorAll('#' + id).length, 1, id + ' stays unique.');
-    assert.ok(app.el(id).closest('.build-section') === build);
+    assert.ok(app.el(id).closest('.build-details') === build);
   }
 });
 
-test('footer keeps local-processing wording without standalone format', () => {
+test('header omits the version; app info and footer use the canonical version', () => {
   const app = createApp(filename, { language: 'en' });
+  assert.doesNotMatch(html, /versionBadge|version-badge/);
+  const version = require('../app.config.json').version;
+  assert.equal(app.el('buildVersion').textContent, version);
+  assert.equal(app.el('footerVersion').textContent, 'v' + version);
+  assert.equal(app.run("t('buildInfo')"), 'App information');
   assert.equal(app.run("t('localBadge')"), 'Fully local processing');
-  assert.equal(app.run("t('footer')"), 'Fully local processing');
   app.el('languageButton').click();
+  assert.equal(app.run("t('buildInfo')"), 'アプリ情報');
   assert.equal(app.run("t('localBadge')"), '完全ローカル処理');
-  assert.equal(app.run("t('footer')"), '完全ローカル処理');
+  assert.match(html, /<a class="footer-link" href="https:\/\/github\.com\/ttomohisa\/htmlapps-pass-the-phone-vote"/);
+  const license = html.match(/<pre [^>]*id="appLicenseText">([\s\S]*?)<\/pre>/)?.[1];
+  assert.equal(license?.replaceAll('\r\n', '\n').trim(), fs.readFileSync(path.join(__dirname, '../LICENSE'), 'utf8').replaceAll('\r\n', '\n').trim());
 });
 
 test('keyboard clicks inside Help do not masquerade as backdrop clicks', () => {
@@ -35,19 +43,17 @@ test('keyboard clicks inside Help do not masquerade as backdrop clicks', () => {
   const dialog = app.el('helpDialog');
   dialog.getBoundingClientRect = () => ({ left: 100, top: 100, right: 740, bottom: 700 });
   app.el('helpButton').click();
-  dialog.dispatch('click', { target: dialog.querySelector('.build-section').querySelector('summary'), clientX: 0, clientY: 0 });
+  dialog.dispatch('click', { target: dialog.querySelector('.build-details').querySelector('summary'), clientX: 0, clientY: 0 });
   assert.equal(dialog.open, true, 'Keyboard activation of build details keeps Help open.');
   dialog.dispatch('click', { target: dialog, clientX: -1, clientY: -1 });
   assert.equal(dialog.open, false, 'A genuine backdrop click still closes Help.');
 });
 
-test('build information and footer are hidden only at the existing phone breakpoint', () => {
+test('the footer alone is hidden on phones; App information stays in Help', () => {
   const mobileCss = html.match(/@media\(max-width:680px\)\{([\s\S]*?)\n\s*@media/)?.[1] || '';
-  assert.match(mobileCss, /\.build-section,footer\{display:none\}/);
-  const desktopCss = html.split('@media(max-width:680px)')[0];
-  assert.doesNotMatch(desktopCss, /\.build-section,footer\{display:none\}/);
-  assert.match(html, /<section class="build-section">/);
-  assert.match(html, /<footer>/);
+  assert.match(mobileCss, /\n\s+footer\{display:none\}/);
+  assert.doesNotMatch(mobileCss, /\.build-details[^}]*display:none/);
+  assert.match(html, /<details class="build-details">/);
 });
 
 // Source contracts complement native wheel, geometry, and keyboard checks.
