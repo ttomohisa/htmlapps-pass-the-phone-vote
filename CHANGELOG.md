@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Remove the header version badge. Show version, license and build time in App information on both desktop and phones, and use the shared version / license / GitHub desktop footer.
+
 ## 1.0.5
 
 - Open the next person’s ballot directly from the neutral handoff screen with one tap; retain the first-voter and recovery ready screens, preventing accidental exposure of unfinished choices.

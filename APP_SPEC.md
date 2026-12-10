@@ -125,9 +125,9 @@ Confirmed votes increment only the aggregate count for the selected option. The 
 ## 7. UX and accessibility
 
 - Smartphone-first responsive layout from 320px upward; desktop remains supported. The introductory hero is shown only during setup and hidden during voting, reveal, and results.
-- Build information is the final item inside the Help dialog’s scrollable body, not part of the main page. Its existing native disclosure, populated values, and bilingual labels remain intact. Keyboard activation of its summary must keep Help open; only clicks targeting the dialog backdrop can dismiss it.
-- The build-information section and page footer remain hidden at the existing smartphone breakpoint (680px and below). At wider widths, build information is available in Help and the footer remains visible.
-- The English translation of 完全ローカル処理 is “Fully local processing” in both the badge and informational footer.
+- The header does not display a version badge. The final disclosure in Help is **App information**, available on desktop and phones. It shows version, MIT license, and the UTC build time, with a nested disclosure for the full license. Keyboard activation must keep Help open; only clicks targeting the dialog backdrop can dismiss it.
+- The desktop footer shows the version and MIT License plus a GitHub link. The footer stays hidden at the existing smartphone breakpoint (680px and below).
+- The English translation of 完全ローカル処理 in the badge is “Fully local processing”.
 - Mobile primary actions use at least 48px height, while secondary touch targets are at least 44px even when visually subdued.
 - Header/help/confirmation controls respect mobile safe areas and remain reachable on short-height screens.
 - The question (up to 200 characters) and option inputs (up to 80 characters) use auto-growing, wrapped textareas with a bounded maximum height. Input heights are recalculated on viewport resizing. Pasted line breaks become spaces outside IME composition, preserving one logical label per field; multiple choices belong in Paste a list. Long questions, option labels, result labels, scores, and English action labels wrap without horizontal scrolling. Enter still advances and IME confirmation does not.
