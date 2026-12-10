@@ -56,12 +56,12 @@ Confirmed votes increment only the aggregate count for the selected option. The 
 3. The current participant presses the vote button and chooses one option.
 4. Show that participant an explicit confirmation screen before the vote is counted.
 5. On confirmation, increment only the selected option count, clear the pending choice and private answer DOM, then show a neutral handoff screen.
-6. Pass the phone; the next participant taps their numbered handoff button once to open the ballot.
+6. Pass the phone; the handoff heading identifies the next participant and shows completed/total progress. The next participant taps Vote now once to open the ballot.
 7. Browser Back must never restore a previous participant's answer or confirmation screen.
 8. After the configured number of votes, show a dedicated reveal screen.
 9. Reveal requires a 1.2-second hold gesture with visible progress, or an accessible confirmation-based alternative.
 10. After reveal, show only aggregate results.
-11. The revealed result can be copied, saved as a UTF-8 `.txt` file with an editable filename, and shared through Web Share API when available.
+11. The revealed result groups Copy, Share (where available), and Save text in one row, separate from repeat/change actions. Save text expands the filename and UTF-8 `.txt` download controls; this panel is closed when a result is first shown.
 12. “Vote again with same setup” requires confirmation, resets aggregate counts only, and restarts from Person 1 with the same setup.
 13. “Change setup” remains a separate confirmed action that returns to editable setup while preserving question, choices, and participant count.
 
