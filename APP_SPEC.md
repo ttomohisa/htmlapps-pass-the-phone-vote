@@ -15,7 +15,7 @@ Small groups often want a quick secret vote without installing an app, creating 
 
 Confirmed votes increment only the aggregate count for the selected option. The app does not create or retain a voter-to-choice mapping.
 
-## 3. v1.0.0 user flow
+## 3. Voting flow
 
 
 ### Operation safety
@@ -80,10 +80,10 @@ Confirmed votes increment only the aggregate count for the selected option. The 
 - Browser Back during an active vote is intercepted so an earlier participant's answer screen cannot be reopened.
 - Results show counts, percentages, top choices, and ties.
 - Whole-number percentages are allocated deterministically so displayed percentages total 100%.
-- “Copy result” produces plain text containing only the question, aggregate choice counts/percentages, and total votes.
-- The editable filename base, non-editable `.txt` suffix, and “Save result” button appear side by side only after expanding an initially collapsed “Save result as text” disclosure after reveal. Copy/Share sit immediately below, with a separate divider before Vote again / Change setup. Save downloads exactly the same aggregate text as Copy/Share only for a valid completed and revealed current session; it never exports intermediate or individual votes.
+- “Copy” produces plain text containing only the question, aggregate choice counts/percentages, and total votes.
+- The editable filename base, non-editable `.txt` suffix, and “Save result” button appear side by side only after expanding an initially collapsed “Save text” panel after reveal. Copy, Share (when supported), and Save text share a row above the optional panel; Vote again and Change setup are separate. Save downloads exactly the same aggregate text as Copy/Share only for a valid completed and revealed current session; it never exports intermediate or individual votes.
 - The result filename defaults to `vote-results` in English or `投票結果` in Japanese in the editable input, with a fixed visible `.txt` suffix. Unsafe filename characters are removed and `.txt` is normalized at download. Empty/unsafe names use the localized fallback. Language switching changes only an untouched default; edited names remain unchanged.
-- “Share result” is shown only when Web Share API is available and shares the same aggregate-only text.
+- “Share” is shown only when Web Share API is available and shares the same aggregate-only text.
 - “Vote again with same setup” asks for confirmation and then resets only counts/completed progress while preserving question, choices, and participant count.
 - A short tap on the main reveal control must not reveal the result.
 - Holding the main reveal control continuously for 1.2 seconds reveals the result with visible progress. Releasing the initiating key/pointer, losing focus, hiding the page, opening a modal, navigating, or changing vote state cancels the gesture. Stale animation callbacks cannot reveal a result or complete a newer gesture.
@@ -209,7 +209,7 @@ Current stable desktop and mobile Chromium, Firefox, and Safari. Direct `file://
 - Secondary reveal/stop controls retain low visual emphasis while providing at least a 44px touch target.
 - Participant decrement/increment/count controls switch accessible names with the selected UI language.
 
-- Blur/hide from ready, ballot, confirmation, handoff, reveal, or result shows only the neutral privacy screen; returning alone never resumes.
+- Blur/hide from ready, ballot, confirmation, or handoff shows the neutral privacy screen and returning alone never resumes. Waiting to reveal and viewing results do not show the curtain; losing focus or hiding the page cancels any reveal hold in progress.
 - Pausing an unconfirmed answer clears its displayed text/buttons, keeps its index only in memory, blocks hidden/queued controls, and restores the same answer only after visible/focused explicit Resume. Confirming afterward counts it exactly once.
 - Back, pagehide/BFCache, and fresh reload never restore an unfinished answer automatically; handoff/reveal/result snapshots keep their correct safe phase.
 - Late confirmations, detached old choice buttons, stale reveal frames, and stale focus callbacks cannot cross a pause/session boundary.

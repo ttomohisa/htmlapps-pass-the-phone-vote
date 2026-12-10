@@ -85,7 +85,7 @@ Expand **Save text** and edit the filename beside **Save result** to download th
 
 A reveal hold must remain uninterrupted for 1.2 seconds. Releasing, switching focus/window/tab, opening a dialog, or navigating cancels it.
 
-On supported devices, **Share result** passes the same aggregate text to the operating system's share sheet. The app does not automatically send the result to any remote service.
+On supported devices, **Share** passes the same aggregate text to the operating system's share sheet. The app does not automatically send the result to any remote service.
 
 ## Session recovery
 

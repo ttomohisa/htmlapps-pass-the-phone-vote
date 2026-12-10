@@ -2,6 +2,7 @@
 
 ## 1.0.6
 
+- Correct the privacy and result-action documentation, and include the files linked by both READMEs in the release ZIP.
 - Show the next voter and progress on the handoff screen. Group copy, share and text export together after reveal.
 - Show a single tie label when all choices receive the same count; retain leader labels for partial ties.
 - Center the save-as-text and repeat-vote icons, and shorten the three basic Help steps in Japanese and English.

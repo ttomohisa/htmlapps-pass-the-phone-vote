@@ -42,3 +42,22 @@ test('release workflow verifies stable versions, existing releases and assets be
   assert.match(release, /--target "\$GITHUB_SHA"/);
   assert.match(release, /contents: write/);
 });
+
+test('both packaged READMEs can open their relative links offline', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const pack = fs.readFileSync(path.join(__dirname, 'package-release.ps1'), 'utf8');
+  const manifest = new Map([...pack.matchAll(/@\{ Source = '([^']+)'; Name = '([^']+)' \}/g)]
+    .map(([,source,name]) => [name,source]));
+  for (const readme of ['README.md','README.ja.md']) {
+    assert.ok(manifest.has(readme));
+    const text = fs.readFileSync(path.join(root, readme), 'utf8');
+    for (const [,link] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+      if (/^(?:#|\/\/|[a-z][a-z0-9+.-]*:)/i.test(link)) continue;
+      const destination = path.posix.normalize(link.split('#')[0]);
+      assert.ok(manifest.has(destination), readme + ': ZIP must contain ' + destination);
+      assert.ok(fs.statSync(path.join(root, manifest.get(destination))).isFile());
+    }
+  }
+});
