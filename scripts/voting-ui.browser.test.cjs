@@ -128,6 +128,10 @@ async function runCase(browser, file, language, width) {
     await page.evaluate(() => window.dispatchEvent(new Event('blur')));
     assert.equal(await page.locator('#resultScreen').isVisible(), true, label + ': no curtain on results');
     assert.equal(await page.locator('#totalVotesValue').innerText(), '2', label + ': exactly two votes');
+    assert.equal(await page.locator('#tieLabel').innerText(), language === 'ja' ? '同票' : 'Tie', label + ': all choices tied');
+    assert.equal(await page.locator('#resultList .winner-tag, #resultList .result-item.winner').count(), 0, label + ': no individual winner when all choices tie');
+    assert.equal(await page.locator('#resultList .result-score').count(), 2, label + ': every count and percentage remains visible');
+
     assert.equal(await page.locator('#resultExportDetails summary').isVisible(), true, label + ': optional export disclosure visible');
     assert.equal(await page.locator('#resultExportDetails').getAttribute('open'), null, label + ': export initially collapsed');
     assert.equal(await page.locator('#saveResultButton').isVisible(), false, label + ': save controls hidden by default');

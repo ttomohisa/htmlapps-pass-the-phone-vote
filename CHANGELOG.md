@@ -2,6 +2,7 @@
 
 ## 1.0.6
 
+- Show a single tie label when all choices receive the same count; retain leader labels for partial ties.
 - Center the save-as-text and repeat-vote icons, and shorten the three basic Help steps in Japanese and English.
 
 - Remove the header version badge. Show version, license and build time in App information on both desktop and phones, and use the shared version / license / GitHub desktop footer.

@@ -21,6 +21,24 @@ function hidden(app) { assert.equal(app.screen(), 'revealScreen'); assert.equal(
 const state = app => JSON.parse(app.run('JSON.stringify(state)'));
 const warning = app => app.el('recoveryWarning');
 
+for (const scenario of [
+  {name:'all choices tied', votes:[0,1,2], winners:[], tie:true},
+  {name:'only some choices tied for first', votes:[0,1,0,1,2], winners:[0,1], tie:true},
+  {name:'one choice leads', votes:[0,1,0], winners:[0], tie:false}
+]) test(scenario.name + ': the result emphasizes only meaningful leaders', async () => {
+  const app = createApp(filename);
+  await start(app, ['Rice', 'Pasta', 'Salad'], scenario.votes.length);
+  scenario.votes.forEach(index => vote(app,index));
+  hold(app); app.frame(1200);
+  assert.equal(app.screen(), 'resultScreen');
+  assert.equal(app.el('tieLabel').textContent, scenario.tie ? app.run("t('tie')") : '');
+  const rows = app.el('resultList').children;
+  const flags = rows.map((row,index) => row.classList.contains('winner') ? index : -1).filter(index => index >= 0);
+  assert.deepEqual(flags, scenario.winners);
+  assert.equal(app.el('resultList').querySelectorAll('.winner-tag').length, scenario.winners.length);
+  assert.equal(app.el('resultList').querySelectorAll('.result-score').length, 3);
+});
+
 test('normal voting remains aggregate-only with duplicate-submit and private-DOM guards', async () => {
   const app = createApp(filename); await start(app); app.el('beginVoteButton').click(); app.el('voteOptions').children[1].click();
   assert.equal(state(app).completed, 0); assert.equal(app.el('confirmChoice').textContent, 'Pasta'); app.el('confirmVoteButton').click(); app.el('confirmVoteButton').click();
