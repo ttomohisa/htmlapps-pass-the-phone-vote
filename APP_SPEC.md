@@ -125,8 +125,8 @@ Confirmed votes increment only the aggregate count for the selected option. The 
 ## 7. UX and accessibility
 
 - Smartphone-first responsive layout from 320px upward; desktop remains supported. The introductory hero is shown only during setup and hidden during voting, reveal, and results.
-- The header does not display a version badge. The final disclosure in Help is **App information**, available on desktop and phones. It shows version, MIT license, and the UTC build time, with a nested disclosure for the full license. Keyboard activation must keep Help open; only clicks targeting the dialog backdrop can dismiss it.
-- The desktop footer shows the version and MIT License plus a GitHub link. The footer stays hidden at the existing smartphone breakpoint (680px and below).
+- The header does not display a version badge. The final disclosure in Help is **About this app**, available on desktop and phones. It shows version, MIT license, and the UTC build time, with a nested disclosure for the full license. Keyboard activation must keep Help open; only clicks targeting the dialog backdrop can dismiss it.
+- The desktop footer shows the version and MIT License plus a GitHub link. The footer stays hidden at the existing smartphone breakpoint (820px and below).
 - The English translation of 完全ローカル処理 in the badge is “Fully local processing”.
 - Mobile primary actions use at least 48px height, while secondary touch targets are at least 44px even when visually subdued.
 - Header/help/confirmation controls respect mobile safe areas and remain reachable on short-height screens.
@@ -224,3 +224,11 @@ Current stable desktop and mobile Chromium, Firefox, and Safari. Direct `file://
 - **v0.8.0:** UI/UX polish, help/privacy refinement, and mobile edge cases.
 - **v0.9.0:** Release candidate regression across languages, browsers, sizes, and boundary cases.
 - **v1.0.0:** Formal release after final README, screenshot, version, standalone, privacy, and regression checks.
+
+## Offline application information
+
+- Keep the app title, language switch and Help in the header. Use the desktop footer for the version, the app license and the configured GitHub link. At 820 CSS pixels or less hide the informational footer, preserving controls and operational notices.
+- Finish Help with a collapsed **アプリ情報 / About this app** section. Show the same release version, a UTC build timestamp and the original license. Keep the source address readable offline. A repository link opens only at the user's request.
+- Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
+- Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
+- Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.

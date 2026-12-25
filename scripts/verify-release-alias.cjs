@@ -5,7 +5,14 @@ const assert = require('node:assert/strict');
 
 // Build time is intentionally variable. Every other release byte must match,
 // apart from Git's LF/CRLF checkout conversion.
+function normalizeAboutBuild(value) {
+  return value.replace(/ data-built="\d{4}-\d\d-\d\d \d\d:\d\d UTC" data-revision="(?:[a-f0-9]{40})?"/g, ' data-built="BUILD_TIME" data-revision=""')
+    .replace(/(https:\/\/github\.com\/ttomohisa\/htmlapps-pass-the-phone-vote)\/tree\/[0-9a-f]{40}(?=["<])/g, '$1')
+    .replace(/(<span data-bk-en>Built<\/span><\/dt><dd>)\d{4}-\d\d-\d\d \d\d:\d\d UTC<\/dd>/g, '$1BUILD_TIME</dd>');
+}
+
 function normalizeBuildTime(html) {
+  html = normalizeAboutBuild(html);
   const normalized = html.replaceAll('\r\n', '\n');
   const manifests = [...normalized.matchAll(/const BUILD_MANIFEST=(\{[^\r\n]*?\});/g)];
   assert.equal(manifests.length, 1, 'Expected exactly one build manifest.');

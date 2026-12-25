@@ -28,7 +28,7 @@ test('header omits the version; app info and footer use the canonical version', 
   const version = require('../app.config.json').version;
   assert.equal(app.el('buildVersion').textContent, version);
   assert.equal(app.el('footerVersion').textContent, 'v' + version);
-  assert.equal(app.run("t('buildInfo')"), 'App information');
+  assert.equal(app.run("t('buildInfo')"), 'About this app');
   assert.equal(app.run("t('localBadge')"), 'Fully local processing');
   app.el('languageButton').click();
   assert.equal(app.run("t('buildInfo')"), 'アプリ情報');
@@ -49,11 +49,11 @@ test('keyboard clicks inside Help do not masquerade as backdrop clicks', () => {
   assert.equal(dialog.open, false, 'A genuine backdrop click still closes Help.');
 });
 
-test('the footer alone is hidden on phones; App information stays in Help', () => {
+test('the footer alone is hidden on phones; About this app stays in Help', () => {
   const mobileCss = html.match(/@media\(max-width:680px\)\{([\s\S]*?)\n\s*@media/)?.[1] || '';
   assert.match(mobileCss, /\n\s+footer\{display:none\}/);
   assert.doesNotMatch(mobileCss, /\.build-details[^}]*display:none/);
-  assert.match(html, /<details class="build-details">/);
+  assert.match(html, /<details data-bk-about class="build-details">/);
 });
 
 // Source contracts complement native wheel, geometry, and keyboard checks.

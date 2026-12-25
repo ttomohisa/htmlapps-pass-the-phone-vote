@@ -48,7 +48,7 @@ async function main() {
             assert.equal(await page.locator('.build-details').count(), 1, label);
             assert.ok(await page.locator('.build-details').isVisible(), label);
             const summary = page.locator('.build-details > summary');
-            assert.equal(await summary.innerText(), language === 'ja' ? 'アプリ情報' : 'App information', label);
+            assert.equal(await summary.innerText(), language === 'ja' ? 'アプリ情報' : 'About this app', label);
             await summary.focus();
             await page.keyboard.press('Enter');
             assert.equal(await page.locator('.build-details').getAttribute('open'), '', label);
