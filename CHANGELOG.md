@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.7 - 2026-12-27
+
+- The app name stays available as the main heading while you work.
+
 ## Unreleased
 
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
