@@ -235,4 +235,4 @@ Current stable desktop and mobile Chromium, Firefox, and Safari. Direct `file://
 
 ## v1.0.7 — Interaction requirements
 
-The app name stays available as the main heading while you work.
+The app name stays available as the main heading while you work. A shorter prompt names the voting button and fits on a narrow screen.

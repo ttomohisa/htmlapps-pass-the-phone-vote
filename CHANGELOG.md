@@ -2,7 +2,7 @@
 
 ## 1.0.7 - 2026-12-27
 
-- The app name stays available as the main heading while you work.
+- The app name stays available as the main heading while you work. A shorter prompt names the voting button and fits on a narrow screen.
 
 ## Unreleased
 

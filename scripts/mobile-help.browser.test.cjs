@@ -14,7 +14,7 @@ async function main() {
   try {
     for (const file of ['dist/index.html', 'dist/index.self-extract.html', 'pass-the-phone-vote.html']) {
       for (const language of ['ja', 'en']) {
-        for (const [width, height] of [[1360, 900], [681, 568], [680, 568], [360, 640], [320, 568], [393, 252]]) {
+        for (const [width, height] of [[1360, 900], [821, 568], [820, 568], [681, 568], [680, 568], [360, 640], [320, 568], [393, 252]]) {
           const context = await browser.newContext({ viewport: { width, height }, locale: language, reducedMotion: 'reduce' });
           const page = await context.newPage();
           const errors = [], requests = [];
@@ -35,7 +35,7 @@ async function main() {
                 && [...range.getClientRects()].every(rect => rect.left >= box.left - 1 && rect.right <= box.right + 1 && rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1);
             }), label + ': badge text fits');
             assert.equal(await page.locator('main .build-details').count(), 0, label);
-            assert.equal(await page.locator('footer').isVisible(), width > 680, label);
+            assert.equal(await page.locator('footer').isVisible(), width > 820, label);
             assert.equal(await page.locator('.app-header #versionBadge, .app-header .version-badge').count(), 0, label);
             assert.equal(await page.locator('#footerVersion').textContent(), 'v' + version, label);
             assert.equal(await page.locator('.footer-link').getAttribute('href'), 'https://github.com/ttomohisa/htmlapps-pass-the-phone-vote', label);
@@ -54,13 +54,17 @@ async function main() {
             assert.equal(await page.locator('.build-details').getAttribute('open'), '', label);
             assert.equal(await page.locator('#buildVersion').innerText(), version, label);
             assert.match(await page.locator('#builtAt').innerText(), /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$/, label);
-            const finalItem = page.locator('.license-details > summary');
+            const finalItem = page.locator('#helpDialog button[data-bk-copy]');
             await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
             const finalBox = await finalItem.boundingBox(), bodyBox = await body.boundingBox();
             assert.ok(finalBox && bodyBox && finalBox.y >= bodyBox.y - 1 && finalBox.y + finalBox.height <= bodyBox.y + bodyBox.height + 1, label + ': final Help item reachable');
-            await finalItem.click();
+            const license = page.locator('.license-details > summary');
+            await license.scrollIntoViewIfNeeded();
+            const licenseBox = await license.boundingBox();
+            assert.ok(licenseBox && licenseBox.y >= bodyBox.y - 1 && licenseBox.y + licenseBox.height <= bodyBox.y + bodyBox.height + 1, label + ': license summary reachable');
+            await license.click();
             assert.match(await page.locator('#appLicenseText').innerText(), /^MIT License/m, label);
-            await finalItem.click();
+            await license.click();
             assert.ok(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ': Help width');
             const headerBox = await page.locator('#helpDialog .dialog-header').boundingBox();
             assert.ok(headerBox && headerBox.y >= 0 && headerBox.y + headerBox.height <= height, label + ': header visible');

@@ -194,4 +194,4 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 
 ## v1.0.7
 
-The app name stays available as the main heading while you work.
+The app name stays available as the main heading while you work. A shorter prompt names the voting button and fits on a narrow screen.
