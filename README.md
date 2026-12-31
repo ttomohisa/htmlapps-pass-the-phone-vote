@@ -192,6 +192,6 @@ Licensed under the [MIT License](LICENSE).
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.
 
-## v1.0.7
+## v1.0.8
 
-The app name stays available as the main heading while you work. A shorter prompt names the voting button and fits on a narrow screen.
+Switching between English and Japanese now updates the default Yes / No choices in both setup and the start confirmation. Choices you type or paste keep their original wording, as do all choices once voting starts.

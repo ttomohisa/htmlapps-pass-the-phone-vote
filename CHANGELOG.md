@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.8 - 2026-12-31
 
 - Update the unedited Yes / No choices and the start confirmation when switching between Japanese and English during setup. Keep edited choices and ballots already in progress unchanged.
 
