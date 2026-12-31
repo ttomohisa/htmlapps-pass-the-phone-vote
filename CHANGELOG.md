@@ -1,11 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Update the unedited Yes / No choices and the start confirmation when switching between Japanese and English during setup. Keep edited choices and ballots already in progress unchanged.
+
 ## 1.0.7 - 2026-12-27
 
 - The app name stays available as the main heading while you work. A shorter prompt names the voting button and fits on a narrow screen.
-
-## Unreleased
-
+- Hide the footer and the “Fully local processing” badge at widths up to 820px (previously 680px).
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
 - Add a version-only copy action with a manual fallback when clipboard access is denied.
 
@@ -39,10 +41,9 @@
 - Simplify the Japanese and English voting UI: hide the introductory hero after setup, remove redundant explanatory copy and question-card borders, make pasted-list entry borderless, refine the participant stepper and handoff icon, and collapse text-file export by default.
 - Reject invalid manual participant counts rather than silently correcting them, and enlarge mobile dialog close and Undo hit areas.
 - Scope the privacy curtain to active voting stages. Reveal and results remain visible when the page loses focus, while interrupted holds still cancel.
+- Hide the “Fully local processing” badge at smartphone widths (680px and below), preserving it on desktop.
 
 ## 1.0.3
-
-- Hide the “Fully local processing” badge at smartphone widths (680px and below), preserving it on desktop.
 
 - Move build information to the end of Help while preserving existing smartphone hiding, and standardize the English local-processing wording to “Fully local processing”. Keep keyboard activation of its native disclosure from being mistaken for a backdrop click.
 

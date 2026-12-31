@@ -253,6 +253,63 @@ for (const initialLanguage of ['en', 'ja']) test(`header language controls stay 
   }
 });
 
+for (const language of ['ja', 'en']) test(`only the unedited Yes / No preset follows language changes before voting (${language})`, async () => {
+  const app = createApp(filename, { language });
+  const expected = language === 'ja' ? ['Yes', 'No'] : ['はい', 'いいえ'];
+  app.el('presetYesNo').click();
+  app.input(app.el('questionInput'), '提案 A?');
+  app.input(app.el('participantCount'), '3');
+  app.el('languageButton').click();
+  assert.deepEqual(app.inputs().map(input => input.value), expected);
+  assert.equal(app.el('presetYesNo').getAttribute('aria-pressed'), 'true');
+  assert.equal(app.el('questionInput').value, '提案 A?');
+  assert.equal(app.el('participantCount').value, '3');
+  app.el('startVoteButton').click();
+  const preview = app.el('appConfirmMessage').querySelector('.start-preview-list');
+  assert.deepEqual(preview.children.map(item => item.textContent), expected);
+  app.el('appConfirmOk').click();
+  await app.settle();
+  const snapshot = app.storage.get(key);
+  assert.deepEqual(JSON.parse(snapshot).state.options.map(option => option.label), expected);
+  app.el('beginVoteButton').click();
+  app.el('languageButton').click();
+  assert.deepEqual(app.el('voteOptions').children.map(button => button.textContent), expected);
+  assert.equal(app.storage.get(key), snapshot);
+});
+
+test('editing one Yes / No choice makes both labels literal, even after retyping the defaults', () => {
+  const app = createApp(filename, { language: 'en' });
+  app.el('presetYesNo').click();
+  app.input(app.inputs()[1], 'Maybe');
+  app.el('languageButton').click();
+  assert.deepEqual(app.inputs().map(input => input.value), ['Yes', 'Maybe']);
+  app.el('languageButton').click();
+  app.input(app.inputs()[1], 'No');
+  app.el('languageButton').click();
+  assert.deepEqual(app.inputs().map(input => input.value), ['Yes', 'No']);
+  assert.equal(app.el('presetCustom').getAttribute('aria-pressed'), 'true');
+});
+
+test('pasted labels matching the Yes / No preset stay in their original language', () => {
+  const app = createApp(filename, { language: 'ja' });
+  app.el('presetYesNo').click();
+  pasteChoices(app, 'はい\nいいえ');
+  app.el('applyChoiceListButton').click();
+  app.el('languageButton').click();
+  assert.deepEqual(app.inputs().map(input => input.value), ['はい', 'いいえ']);
+  assert.equal(app.el('presetCustom').getAttribute('aria-pressed'), 'true');
+});
+
+test('Undo restores the Yes / No preset and its language switching behavior', () => {
+  const app = createApp(filename, { language: 'en' });
+  app.el('presetYesNo').click();
+  app.el('presetEitherOr').click();
+  app.el('appToastAction').click();
+  app.el('languageButton').click();
+  assert.deepEqual(app.inputs().map(input => input.value), ['はい', 'いいえ']);
+  assert.equal(app.el('presetYesNo').getAttribute('aria-pressed'), 'true');
+});
+
 // Regression coverage for private pauses, screen focus, and literal recovery text.
 function setPageHidden(app, hiddenValue) {
   app.document.hidden = hiddenValue;

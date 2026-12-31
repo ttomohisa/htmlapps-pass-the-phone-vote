@@ -78,7 +78,10 @@ async function runCase(browser, file, language, width) {
       await page.locator('#closeHelpButton').click();
     }
 
+    // Fill the preset in the other language, then switch back before starting.
+    await page.locator('#languageButton').click();
     await page.locator('#presetYesNo').click();
+    await page.locator('#languageButton').click();
     await page.locator('#questionInput').fill(language === 'ja' ? '今日の昼食は？' : 'What should we eat?');
     await page.locator('#participantCount').fill('101');
     await page.locator('#startVoteButton').click();
@@ -88,6 +91,8 @@ async function runCase(browser, file, language, width) {
     await page.locator('#participantCount').fill('2');
     await page.locator('#startVoteButton').click();
     assert.equal(await page.locator('#appConfirmDialog').evaluate(el => el.open), true, label + ': start confirmation');
+    assert.deepEqual(await page.locator('.start-preview-list li').allTextContents(),
+      language === 'ja' ? ['はい', 'いいえ'] : ['Yes', 'No'], label + ': preset follows the setup language');
     await page.locator('#appConfirmOk').click();
     assert.equal(await page.locator('#readyScreen').isVisible(), true, label + ': first ready screen');
     const readyMessageLines = await page.locator('[data-i18n="readyMessage"]').evaluate(el => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
