@@ -4,7 +4,7 @@
 
 - **Name:** Pass-the-Phone Vote
 - **Japanese name:** スマホ回し投票
-- **Version:** 1.0.7
+- **Version:** 1.0.8
 - **One-sentence purpose:** One phone is passed around for a private in-person vote, and only the final aggregate result is revealed after everyone has voted.
 - **Primary users:** Families, friends, small teams, classrooms, workshops, and other co-located small groups.
 - **Release artifacts:** `dist/index.html` and `dist/index.self-extract.html`
@@ -40,6 +40,7 @@ Confirmed votes increment only the aggregate count for the selected option. The 
 ### Vote setup improvements
 
 - Quick setup presets: Yes / No, Either / Or, and Custom. Switching explicitly to Custom resets preset choices to blank custom fields.
+- During setup, the unedited Yes / No preset follows the interface language. Editing either choice switches the pair to Custom. Changing the language preserves all user-entered choices and never relabels a vote after it starts.
 - Either / Or remains selected while editing its two labels and switches to Custom only when the choice count is expanded.
 - Enter moves from the question into choices and through choice fields. Enter used to confirm IME composition must not navigate or add a choice.
 - Deleting a choice or replacing choices with a preset offers a temporary Undo. Undo restores only that still-current setup edit; any subsequent setup edit, vote start, reset, or session restoration invalidates it.
@@ -126,7 +127,7 @@ Confirmed votes increment only the aggregate count for the selected option. The 
 
 - Smartphone-first responsive layout from 320px upward; desktop remains supported. The introductory hero is shown only during setup and hidden during voting, reveal, and results.
 - The header does not display a version badge. The final disclosure in Help is **About this app**, available on desktop and phones. It shows version, MIT license, and the UTC build time, with a nested disclosure for the full license. Keyboard activation must keep Help open; only clicks targeting the dialog backdrop can dismiss it.
-- The desktop footer shows the version and MIT License plus a GitHub link. The footer stays hidden at the existing smartphone breakpoint (820px and below).
+- The desktop footer shows the version and MIT License plus a GitHub link. The footer and the setup screen's local processing badge are hidden at widths of 820px and below.
 - The English translation of 完全ローカル処理 in the badge is “Fully local processing”.
 - Mobile primary actions use at least 48px height, while secondary touch targets are at least 44px even when visually subdued.
 - Header/help/confirmation controls respect mobile safe areas and remain reachable on short-height screens.
@@ -185,6 +186,7 @@ Current stable desktop and mobile Chromium, Firefox, and Safari. Direct `file://
 - The share action is hidden when Web Share API is unavailable and never sends data automatically.
 - Displayed whole-number percentages total exactly 100% for a completed vote.
 - Japanese and English fit at 360px width.
+- Switching languages in either direction updates both untouched Yes / No fields and the start confirmation. Manually entered or pasted labels stay literal even when they match the preset. The ballot and recovery snapshot keep the labels confirmed at start.
 - Yes / No → Custom clears the preset labels instead of carrying them into Custom.
 - Either / Or remains active while editing two labels, and adding a third choice switches the preset indicator to Custom.
 - Reload after one or more confirmed votes offers Continue / Discard and restores the exact aggregate counts.
@@ -233,6 +235,6 @@ Current stable desktop and mobile Chromium, Firefox, and Safari. Direct `file://
 - Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
 - Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.
 
-## v1.0.7 — Interaction requirements
+## Interaction requirements
 
 The app name stays available as the main heading while you work. A shorter prompt names the voting button and fits on a narrow screen.

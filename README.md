@@ -30,7 +30,7 @@ GitHub Pages delivers the initial HTML. After it loads, vote setup, voting, temp
 - **Reveal only when intended** — Hold the reveal button to open results, with a confirmation-based alternative for users who cannot perform a hold gesture.
 - **Keep aggregate results** — Save a UTF-8 `.txt` file with an editable filename, copy results, use the OS share sheet when supported, or run the same vote again with counts reset.
 - **Keep dialogs usable on short screens** — Help, confirmation, and recovery pause background page scrolling until dismissed. Scroll inside Help or the confirmation/recovery body to reach its content and actions. Recovery stays open on Escape or backdrop clicks; choose Continue or Discard.
-- **Mobile-first operation** — The UI is designed for small phone screens, long labels, safe areas, large touch targets, and Japanese / English use. The footer is hidden at phone widths (820px and below). Version, license details, and build time are available in **How to use & notes → App information** on all screen sizes.
+- **Mobile-first operation** — The UI is designed for small phone screens, long labels, safe areas, large touch targets, and Japanese / English use. The footer and the “Fully local processing” badge are hidden at widths of 820px and below. Version, license details, and build time are available in **How to use & notes → About this app** on all screen sizes.
 - **Fully local single HTML** — No runtime CDN, analytics, telemetry, remote fonts, or application API calls are required.
 
 ## Quick start
@@ -67,7 +67,7 @@ No runtime third-party library is required by the app itself.
 
 ### Vote setup
 
-- **Yes / No** fills the two standard answers automatically.
+- **Yes / No** fills in both choices in the current app language. They follow language changes during setup until you edit either choice or start voting.
 - **Either / Or** starts with two editable choices and remains a two-choice preset until a third choice is added.
 - **Custom** starts from blank custom choices.
 - **Paste a list** opens an optional, initially collapsed text area. Type or paste one choice per line, then choose **Replace choices**. Blank lines are ignored and surrounding whitespace is trimmed; 2–10 unique choices of up to 80 characters each are required. Invalid entries leave every current choice unchanged.
@@ -192,6 +192,6 @@ Licensed under the [MIT License](LICENSE).
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.
 
-## v1.0.7
+## v1.0.8
 
-The app name stays available as the main heading while you work. A shorter prompt names the voting button and fits on a narrow screen.
+Switching between English and Japanese now updates the default Yes / No choices in both setup and the start confirmation. Choices you type or paste keep their original wording, as do all choices once voting starts.

@@ -36,6 +36,7 @@ async function main() {
             }), label + ': badge text fits');
             assert.equal(await page.locator('main .build-details').count(), 0, label);
             assert.equal(await page.locator('footer').isVisible(), width > 820, label);
+            assert.equal(await page.locator('.local-badge').isVisible(), width > 820, label + ': local processing badge visibility');
             assert.equal(await page.locator('.app-header #versionBadge, .app-header .version-badge').count(), 0, label);
             assert.equal(await page.locator('#footerVersion').textContent(), 'v' + version, label);
             assert.equal(await page.locator('.footer-link').getAttribute('href'), 'https://github.com/ttomohisa/htmlapps-pass-the-phone-vote', label);
